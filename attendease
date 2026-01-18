@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AttendEase</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 70%;
+            margin: 40px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .add-student {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .add-student input {
+            padding: 8px;
+            width: 250px;
+        }
+
+        .add-student button {
+            padding: 8px 15px;
+            margin-left: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .present {
+            color: green;
+            font-weight: bold;
+        }
+
+        .absent {
+            color: red;
+            font-weight: bold;
+        }
+
+        button.action {
+            padding: 5px 10px;
+            margin: 2px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>AttendEase</h1>
+
+    <div class="add-student">
+        <input type="text" id="studentName" placeholder="Enter student name">
+        <button onclick="addStudent()">Add Student</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Attendance</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="studentList"></tbody>
+    </table>
+</div>
+
+<script>
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+
+    function saveData() {
+        localStorage.setItem("students", JSON.stringify(students));
+    }
+
+    function addStudent() {
+        const name = document.getElementById("studentName").value.trim();
+        if (name === "") {
+            alert("Please enter a name");
+            return;
+        }
+
+        students.push({ name: name, status: "Absent" });
+        saveData();
+        document.getElementById("studentName").value = "";
+        displayStudents();
+    }
+
+    function markAttendance(index, status) {
+        students[index].status = status;
+        saveData();
+        displayStudents();
+    }
+
+    function removeStudent(index) {
+        students.splice(index, 1);
+        saveData();
+        displayStudents();
+    }
+
+    function displayStudents() {
+        const list = document.getElementById("studentList");
+        list.innerHTML = "";
+
+        students.forEach((student, index) => {
+            list.innerHTML += `
+                <tr>
+                    <td>${student.name}</td>
+                    <td class="${student.status === 'Present' ? 'present' : 'absent'}">
+                        ${student.status}
+                    </td>
+                    <td>
+                        <button class="action" onclick="markAttendance(${index}, 'Present')">Present</button>
+                        <button class="action" onclick="markAttendance(${index}, 'Absent')">Absent</button>
+                        <button class="action" onclick="removeStudent(${index})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    displayStudents();
+</script>
+
+</body>
+</html>
